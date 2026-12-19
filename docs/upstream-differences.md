@@ -2,25 +2,26 @@
 
 This is the maintained summary of intentional differences between [`totto2727-org/cloudflare-os-starter`](https://github.com/totto2727-org/cloudflare-os-starter) and the official [`cloudflare/cloudflare-os-starter`](https://github.com/cloudflare/cloudflare-os-starter).
 It describes this starter fork only, not another Cloudflare OS checkout or another fork in the surrounding workspace.
-Deployment instructions for this configured environment are in [DEPLOYMENT.ja.md](../DEPLOYMENT.ja.md).
+Deployment configuration values and provenance comments live in [deployment.jsonc](../deployment.jsonc); follow the upstream [README](../README.md#deploy) and [Customization](customization.md) guides to deploy.
 
 ## Immutable comparison
 
-| Component | Snapshot |
-| --- | --- |
-| Official starter baseline | [`3d211477ad009e13a98d863d843e5c12a29ad02b`](https://github.com/cloudflare/cloudflare-os-starter/commit/3d211477ad009e13a98d863d843e5c12a29ad02b) |
-| Reviewed fork snapshot | [`a4a247102f215aa1021730ef8d90e907538f31ec`](https://github.com/totto2727-org/cloudflare-os-starter/commit/a4a247102f215aa1021730ef8d90e907538f31ec) |
-| Cloudflare OS runtime gitlink in both snapshots | [`6478a1448a11524e2f7c2575ad66fab0bc47c433`](https://github.com/cloudflare/cloudflare-os/commit/6478a1448a11524e2f7c2575ad66fab0bc47c433) |
+| Component                                       | Snapshot                                                                                                                                             |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Official starter baseline                       | [`3d211477ad009e13a98d863d843e5c12a29ad02b`](https://github.com/cloudflare/cloudflare-os-starter/commit/3d211477ad009e13a98d863d843e5c12a29ad02b)    |
+| Reviewed fork snapshot                          | [`a4a247102f215aa1021730ef8d90e907538f31ec`](https://github.com/totto2727-org/cloudflare-os-starter/commit/a4a247102f215aa1021730ef8d90e907538f31ec) |
+| Cloudflare OS runtime gitlink in both snapshots | [`6478a1448a11524e2f7c2575ad66fab0bc47c433`](https://github.com/cloudflare/cloudflare-os/commit/6478a1448a11524e2f7c2575ad66fab0bc47c433)            |
 
 The summary below compares the two starter trees directly, not a moving `main` branch or a merge-base-only diff.
 The comparison contains all four changed paths, including documentation:
 
-| Status | Path | Difference and purpose |
-| --- | --- | --- |
-| Added | `DEPLOYMENT.ja.md` | Documents this configured environment and the existing operator-run deployment workflow. |
-| Modified | `README.md` | Adds a discovery link to this fork's divergence record without changing the official deployment instructions. |
-| Modified | `deployment.jsonc` | Selects the owner's deployment account, services, hostname, Access configuration, AI Gateway, existing storage, and integration display text. |
-| Added | `docs/upstream-differences.md` | Records this repository's upstream baseline, complete differences, operational implications, and maintenance rules. |
+| Status   | Path                           | Difference and purpose                                                                                                                        |
+| -------- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Modified | `README.md`                    | Adds a discovery link to this fork's divergence record without changing the official deployment instructions.                                 |
+| Modified | `deployment.jsonc`             | Selects the owner's deployment account, services, hostname, Access configuration, AI Gateway, existing storage, and integration display text. |
+| Added    | `docs/upstream-differences.md` | Records this repository's upstream baseline, complete differences, operational implications, and maintenance rules.                           |
+
+The reviewed snapshot `a4a247102f215aa1021730ef8d90e907538f31ec` previously also included a Japanese deployment guide (`DEPLOYMENT.ja.md`), which has been removed on `HEAD` in favor of the upstream English guides and `deployment.jsonc` provenance comments.
 
 The reviewed snapshot already contains the README link and this record.
 Later documentation-only revisions, including corrections to this record, remain part of the complete fork difference and must not be excluded from the inventory.
@@ -56,15 +57,15 @@ The upstream comparison baseline remains `3d211477ad009e13a98d863d843e5c12a29ad0
 The configuration changes specialize the official starter for the owner's existing environment without changing its deployment implementation.
 Values and provenance comments are kept in [deployment.jsonc](../deployment.jsonc), rather than duplicating account identifiers, administrator addresses, or Access audience values here.
 
-| Configuration | Difference from the official baseline | Reason and effect |
-| --- | --- | --- |
-| `accountId` | Replaces the required account placeholder with the confirmed deployment account and records its provenance. | Targets that account for every generated Worker configuration. |
-| `workers.*.name` | Replaces six placeholders with `cloudflare-os-router`, `cloudflare-os-workshop`, `cloudflare-os-context`, `cloudflare-os-scheduler`, `cloudflare-os-custom-gatekeeper`, and `cloudflare-os-error-reporter`. | Gives the six existing starter roles explicit service identities used by deployment and service bindings. |
-| `workers.router.route.customDomain` | Changes `os.example.com` to `cloudflare.totto2727.dev`. | Selects the intended public hostname, with `publicBaseUrl` still `null` so the script derives `https://cloudflare.totto2727.dev`. |
-| `access.issuer`, `access.audience`, `access.admins` | Replaces placeholders with the confirmed Access team origin, this application's AUD, and the administrator email list, with provenance comments. | Configures the existing Access-mode trust checks and `/admin` allowlist, without switching sign-in methods or creating an Access application or policy. |
-| `aiGateway.name`, `aiGateway.accountId` | Changes `default` to `iac-prod-ai-gateway` and replaces account inheritance through `null` with the explicit, identical deployment account. | Selects the gateway described as infra-managed by the recorded provenance, while keeping same-account binding transport. |
-| `context.kvNamespaceId`, `resources.*` | Replaces four `null` storage selectors with explicit existing KV IDs and an R2 bucket name. | Reuses the recorded storage resources instead of leaving their selection to automatic provisioning. |
-| `customGatekeeper.name`, `customGatekeeper.message` | Replaces organization placeholders with `totto2727` and deployment guidance pointing to the public URL. | Personalizes the existing example integration's display text, not its code or capabilities. |
+| Configuration                                       | Difference from the official baseline                                                                                                                                                                       | Reason and effect                                                                                                                                       |
+| --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `accountId`                                         | Replaces the required account placeholder with the confirmed deployment account and records its provenance.                                                                                                 | Targets that account for every generated Worker configuration.                                                                                          |
+| `workers.*.name`                                    | Replaces six placeholders with `cloudflare-os-router`, `cloudflare-os-workshop`, `cloudflare-os-context`, `cloudflare-os-scheduler`, `cloudflare-os-custom-gatekeeper`, and `cloudflare-os-error-reporter`. | Gives the six existing starter roles explicit service identities used by deployment and service bindings.                                               |
+| `workers.router.route.customDomain`                 | Changes `os.example.com` to `cloudflare.totto2727.dev`.                                                                                                                                                     | Selects the intended public hostname, with `publicBaseUrl` still `null` so the script derives `https://cloudflare.totto2727.dev`.                       |
+| `access.issuer`, `access.audience`, `access.admins` | Replaces placeholders with the confirmed Access team origin, this application's AUD, and the administrator email list, with provenance comments.                                                            | Configures the existing Access-mode trust checks and `/admin` allowlist, without switching sign-in methods or creating an Access application or policy. |
+| `aiGateway.name`, `aiGateway.accountId`             | Changes `default` to `iac-prod-ai-gateway` and replaces account inheritance through `null` with the explicit, identical deployment account.                                                                 | Selects the gateway described as infra-managed by the recorded provenance, while keeping same-account binding transport.                                |
+| `context.kvNamespaceId`, `resources.*`              | Replaces four `null` storage selectors with explicit existing KV IDs and an R2 bucket name.                                                                                                                 | Reuses the recorded storage resources instead of leaving their selection to automatic provisioning.                                                     |
+| `customGatekeeper.name`, `customGatekeeper.message` | Replaces organization placeholders with `totto2727` and deployment guidance pointing to the public URL.                                                                                                     | Personalizes the existing example integration's display text, not its code or capabilities.                                                             |
 
 The AI model catalog remains enabled with `providers: ["cloudflare"]`, as in the official baseline.
 The unchanged `aiGatewayPlan` implementation resolves the explicit gateway account to the same account and does not require an AI Gateway API token for this provider selection.
@@ -73,12 +74,12 @@ Access policies still control admission separately from the application's admini
 
 ### Stored resource identities versus generated configuration
 
-| Tracked selector | Resource selected by the fork |
-| --- | --- |
-| `context.kvNamespaceId` | KV namespace recorded as `cloudflare-os-context-context-collections` |
-| `resources.blueprintsKvNamespaceId` | KV namespace recorded as `cloudflare-os-workshop-blueprints` |
-| `resources.avatarsKvNamespaceId` | KV namespace recorded as `cloudflare-os-workshop-avatars` |
-| `resources.blueprintContentBucket` | R2 bucket `cloudflare-os-workshop-blueprint-content` |
+| Tracked selector                    | Resource selected by the fork                                        |
+| ----------------------------------- | -------------------------------------------------------------------- |
+| `context.kvNamespaceId`             | KV namespace recorded as `cloudflare-os-context-context-collections` |
+| `resources.blueprintsKvNamespaceId` | KV namespace recorded as `cloudflare-os-workshop-blueprints`         |
+| `resources.avatarsKvNamespaceId`    | KV namespace recorded as `cloudflare-os-workshop-avatars`            |
+| `resources.blueprintContentBucket`  | R2 bucket `cloudflare-os-workshop-blueprint-content`                 |
 
 The KV names are provenance labels in configuration comments and the deployment guide, while the actual KV bindings use the stored IDs.
 The R2 binding uses the stored bucket name directly.
@@ -91,15 +92,6 @@ This fork changes the selectors, not that capability.
 Do not reset the selectors to `null` merely to regenerate configuration or rename Workers casually when preserving deployment data.
 Worker names are service identities, and the unchanged deployment implementation also documents Scheduler Durable Objects as belonging to that Worker's script identity.
 `context.sharingDomain` remains `null`, so the public origin is still the Context isolation boundary and changing the hostname can hide existing collections even with the same KV binding.
-
-## Added deployment guide
-
-[DEPLOYMENT.ja.md](../DEPLOYMENT.ja.md) adds Japanese instructions for this configured environment, including dependency preparation, Access checks, configuration provenance, storage reuse, operator-run validation and deployment, and post-deployment checks.
-It presents the existing workflow through `vp`, including `vp install`, `vp -C cloudflare-os install`, `vp run check`, and `vp run deploy`.
-These are documentation additions, not newly implemented package scripts, deployment logic, or runtime features.
-The workspace checkout is located at `fork/app/cloudflare-os-starter/`.
-The guide's working-directory command follows that placement without changing the upstream toolchain or runtime.
-The guide's statements about previously confirmed resource existence are recorded provenance, not a fresh remote verification by this comparison.
 
 ## What has not changed
 
